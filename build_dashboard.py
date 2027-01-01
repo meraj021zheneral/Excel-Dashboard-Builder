@@ -16,6 +16,7 @@ from openpyxl.comments import Comment
 from openpyxl.drawing.line import LineProperties
 from openpyxl.formatting.rule import CellIsRule
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.worksheet.properties import PageSetupProperties
 from openpyxl.worksheet.filters import AutoFilter
 from openpyxl.worksheet.table import Table, TableStyleInfo
 
@@ -338,6 +339,10 @@ def text_cats(chart, col, first_row, last_row):
 def build_dashboard(ws, ws_calc, ws_guide):
     ws.sheet_view.rightToLeft = True
     ws.sheet_view.showGridLines = False
+    ws.sheet_properties.pageSetUpPr = PageSetupProperties(fitToPage=True)
+    ws.page_setup.orientation = "landscape"
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 0
     for col in "ABCDEFGHIJKL":
         ws.column_dimensions[col].width = 11
 
