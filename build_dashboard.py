@@ -68,6 +68,9 @@ def style(cell, bold=False, size=11, color="000000", fill=None,
 def build_guide(ws):
     ws.sheet_view.rightToLeft = True
     ws.sheet_view.showGridLines = False
+    ws.sheet_properties.pageSetUpPr = PageSetupProperties(fitToPage=True)
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 0
     ws.column_dimensions["A"].width = 92
     ws.column_dimensions["B"].width = 34
 
