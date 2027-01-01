@@ -1,0 +1,40 @@
+name: Build Excel dashboard
+
+on:
+  push:
+    branches: ["main", "master"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install openpyxl
+        run: python -m pip install --upgrade pip openpyxl
+
+      - name: Build workbook
+        run: |
+          set -o pipefail
+          python build_dashboard.py 2>&1 | tee build.log
+
+      - name: Publish the file to Releases
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f build.log ] || echo "build log missing" > build.log
+          gh release delete v1.0 --yes --cleanup-tag || true
+          if [ -f dist/Dashboard.xlsx ]; then
+            gh release create v1.0 dist/Dashboard.xlsx --title "داشبورد اکسل" --notes-file build.log
+          else
+            gh release create v1.0 --title "build failed" --notes-file build.log
+          fi
