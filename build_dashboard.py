@@ -10,6 +10,7 @@ import os
 
 from openpyxl import Workbook
 from openpyxl.chart import BarChart, LineChart, Reference
+from openpyxl.chart.data_source import AxDataSource, StrRef
 from openpyxl.chart.shapes import GraphicalProperties
 from openpyxl.comments import Comment
 from openpyxl.drawing.line import LineProperties
@@ -328,6 +329,12 @@ def card(ws, col_start, label, value_formula, fmt, sub_formula, highlight_red=Fa
     return val.coordinate
 
 
+def text_cats(chart, col, first_row, last_row):
+    """Text categories must be a string reference, not a numeric one."""
+    ref = "'{}'!${}${}:${}${}".format(C, col, first_row, col, last_row)
+    chart.series[0].cat = AxDataSource(strRef=StrRef(f=ref))
+
+
 def build_dashboard(ws, ws_calc, ws_guide):
     ws.sheet_view.rightToLeft = True
     ws.sheet_view.showGridLines = False
@@ -350,9 +357,9 @@ def build_dashboard(ws, ws_calc, ws_guide):
          '="هدف: "&TEXT({}!B3,"#,##0")'.format(C)),
         ("تحقق هدف", "={}!B4".format(C), "0.0%",
          '=IF({0}!B4<1,"▼ زیر هدف","▲ بالای هدف")'.format(C)),
-        ("بهترین منطقه", '=IFERROR({}!A{},"—")'.format(C, RS_START), "General",
+        ("بهترین منطقه", '=IF({0}!A{1}="","—",{0}!A{1})'.format(C, RS_START), "General",
          '="فروش: "&TEXT({0}!B{1},"#,##0")'.format(C, RS_START)),
-        ("پرفروش‌ترین محصول", '=IFERROR({}!A{},"—")'.format(C, PS_START), "General",
+        ("پرفروش‌ترین محصول", '=IF({0}!A{1}="","—",{0}!A{1})'.format(C, PS_START), "General",
          '="فروش: "&TEXT({0}!B{1},"#,##0")'.format(C, PS_START)),
     ]
     for i, (label, formula, fmt, sub_formula) in enumerate(cards):
@@ -373,8 +380,7 @@ def build_dashboard(ws, ws_calc, ws_guide):
     ch1.style = 10
     ch1.add_data(Reference(ws_calc, min_col=2, min_row=M_HDR,
                            max_row=M_START + M_COUNT - 1), titles_from_data=True)
-    ch1.set_categories(Reference(ws_calc, min_col=1, min_row=M_START,
-                                 max_row=M_START + M_COUNT - 1))
+    text_cats(ch1, "A", M_START, M_START + M_COUNT - 1)
     ch1.series[0].graphicalProperties = GraphicalProperties(solidFill=GREEN)
     ch1.series[0].graphicalProperties.line = LineProperties(solidFill=GREEN)
     ch1.y_axis.numFmt = "#,##0"
@@ -401,8 +407,7 @@ def build_dashboard(ws, ws_calc, ws_guide):
     ch2.style = 10
     ch2.add_data(Reference(ws_calc, min_col=2, min_row=RS_HDR,
                            max_row=RS_START + R_COUNT - 1), titles_from_data=True)
-    ch2.set_categories(Reference(ws_calc, min_col=1, min_row=RS_START,
-                                 max_row=RS_START + R_COUNT - 1))
+    text_cats(ch2, "A", RS_START, RS_START + R_COUNT - 1)
     ch2.series[0].graphicalProperties = GraphicalProperties(solidFill=GOLD)
     ch2.series[0].graphicalProperties.line = LineProperties(solidFill=GOLD)
     ch2.x_axis.scaling.orientation = "maxMin"
