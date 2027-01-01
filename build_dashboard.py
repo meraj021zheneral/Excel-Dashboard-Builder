@@ -68,20 +68,23 @@ def style(cell, bold=False, size=11, color="000000", fill=None,
 def build_guide(ws):
     ws.sheet_view.rightToLeft = True
     ws.sheet_view.showGridLines = False
-    ws.column_dimensions["A"].width = 78
+    ws.column_dimensions["A"].width = 92
     ws.column_dimensions["B"].width = 34
 
     def para(row, text, bold=False, size=11, color="000000", fill=None, height=None):
         cell = ws.cell(row=row, column=1, value=text)
         style(cell, bold=bold, size=size, color=color, fill=fill, wrap=True)
-        ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=2)
-        ws.row_dimensions[row].height = height
+        if fill:
+            style(ws.cell(row=row, column=2), fill=fill)
+        # wrapped text does not grow the row by itself
+        lines = len(text) // 78 + 1
+        ws.row_dimensions[row].height = height or max(19, lines * 16 + 5)
 
     def section(row, text):
         cell = ws.cell(row=row, column=1, value=text)
         style(cell, bold=True, size=13, color=WHITE, fill=GREEN)
-        ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=2)
-        ws.row_dimensions[row].height = 24
+        style(ws.cell(row=row, column=2), fill=GREEN)
+        ws.row_dimensions[row].height = 25
 
     def setting(row, label, value):
         style(ws.cell(row=row, column=1, value=label), bold=True, fill=LIGHT_YELLOW, wrap=True)
